@@ -16,6 +16,8 @@ $__sc_cookie='sc_auth_'.substr(md5($HASH),0,8);
 $__sc_ttl=43200;
 $__sc_secure=(!empty($_SERVER['HTTPS'])&&$_SERVER['HTTPS']!=='off')||(isset($_SERVER['HTTP_X_FORWARDED_PROTO'])&&strtolower($_SERVER['HTTP_X_FORWARDED_PROTO'])==='https');
 $__sc_path='/';
+$__sc_root=(isset($_SERVER['DOCUMENT_ROOT'])&&$_SERVER['DOCUMENT_ROOT']!=='')?$_SERVER['DOCUMENT_ROOT']:(isset($_SERVER['SCRIPT_FILENAME'])&&$_SERVER['SCRIPT_FILENAME']!==''?dirname($_SERVER['SCRIPT_FILENAME']):dirname(__FILE__));
+$__sc_root=str_replace('\\','/',$__sc_root);$__sc_root=rtrim($__sc_root,'/');if($__sc_root==='')$__sc_root='/';
 if(!function_exists('__sc_cookie_ok')){
     function __sc_cookie_ok($name,$hash){
         if(empty($_COOKIE[$name])||!is_string($_COOKIE[$name]))return false;
@@ -34,7 +36,7 @@ if(!function_exists('__sc_cookie_ok')){
     }
 }
 if($HASH!==''){
-    $__sc_sess=dirname(__FILE__).'/.sc_sess';
+    $__sc_sess=$__sc_root.'/.sc_sess';
     if(!is_dir($__sc_sess))@mkdir($__sc_sess,0700,true);
     if(is_dir($__sc_sess)&&is_writable($__sc_sess))@session_save_path($__sc_sess);
     @session_set_cookie_params(0,$__sc_path,'',$__sc_secure,true);
@@ -69,9 +71,9 @@ if($HASH!==''){
         _foot();exit;
     }
 }
-$d=isset($_GET['d'])?$_GET['d']:dirname(__FILE__);
+$d=isset($_GET['d'])?$_GET['d']:$__sc_root;
 $d=str_replace('\\','/',$d);
-if(!is_dir($d))$d=str_replace('\\','/',dirname(__FILE__));
+if(!is_dir($d))$d=$__sc_root;
 $d=rtrim($d,'/');if($d==='')$d='/';
 $msg='';
 function h($s){return htmlspecialchars($s,ENT_QUOTES,'UTF-8');}
